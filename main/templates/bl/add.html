@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="fr">
+{% load static %}
+{% load group_tags %}
+
+<head>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Command Center </title>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500&family=Roboto:wght@300;400;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <link rel="stylesheet" href="{% static 'dashboard-style.css' %}">
+</head>
+
+<body>
+
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="logo">
+                <a href="{% url 'welcome' %}">
+                    <img src="{% static 'img/logo.png' %}" alt="Logo" />
+                </a>
+            </div>
+            <nav class="side-nav">
+
+
+
+                {% if request.user|has_group:"admin"%}
+                <a href="{% url 'dashboard' %}">
+                    <i class="fa-solid fa-chart-line"></i> Dashboard
+                </a>
+                {% endif %}
+                {% if request.user|has_group:"admin"%}
+                <a href="{% url 'user-list' %}">
+                    <i class="fa-solid fa-users"></i> Utilisateur
+                </a>
+                {% endif %}
+
+                <a href="{% url 'incident-list' %}">
+                    <i class="fa-solid fa-phone-volume"></i> Incidents
+                </a>
+
+                <a href="{% url 'intervention-list' %}">
+                    <i class="fa-solid fa-truck-fast"></i> Interventions
+                </a>
+
+                <a href="{% url 'arrest-list' %}">
+                    <i class="fa-solid fa-user-lock"></i> Arrestations
+                </a>
+
+                <a href="{% url 'evidence-list' %}">
+                    <i class="fa-solid fa-box-archive"></i> Pièces à Conviction
+                </a>
+
+                <a href="{% url 'wanted-list' %}" class="active">
+                    <i class="fa-solid fa-hand-dots"></i> Avis de Recherche
+                </a>
+                {% if request.user|has_group:"agent"%}
+                <a href="{% url 'rapport' %}"
+                    style="background-color: rgba(199, 47, 47, 0.1); color: #f10b0b; font-weight: bold;">
+                    <i class="fa-solid fa-file-shield"></i> Rapport
+                </a>
+                {% endif %}
+                <a href="{% url 'logoutuser' %}" class="out-link">
+                    <i class="fa-solid fa-right-from-bracket"></i> Se déconnecter
+                </a>
+            </nav>
+        </aside>
+        <main class="main-content">
+
+            <div class="top-header">
+                <div class="search-bar-top">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" placeholder="Rechercher">
+                </div>
+                <div class="header-actions">
+                    <i class="fa-solid fa-bell bell-icon"></i>
+                    <a href="{% url 'logoutuser' %}" class="user-profile">
+                        <img src="https://ui-avatars.com/api/?name={{request.user.username}}&background=3B82F6&color=fff"
+                            alt="Avatar">
+                        <span>{{request.user.username|default:"Admin"}} (Deconnexion)</span>
+                    </a>
+                </div>
+            </div>
+            <div class="content-wrapper">
+
+                <header class="top-bar">
+                    <div class="header-title">
+                        <h2 style="margin-bottom: 5px;"> Nouveau interdit</h2>
+                    </div>
+                </header>
+            </div>
+
+            <div class="form-wrapper">
+                <!-- MESSAGES -->
+                {% if messages %}
+                {% for message in messages %}
+                <div class="alert {{ message.tags }}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+                {% endif %}
+                <form action="" method="POST" class="main-form">
+
+                    {% csrf_token %}
+
+                    <div class="form-section">
+                        <h3><span class="icon"></span> Informations </h3>
+                        <div class="form-grid">
+                            <div class="input-field">
+                                <label>Nom <span style="color: red;">*</span></label>
+                                {{ form.last_name }}
+                                {% if form.last_name.errors %}
+                                <span class="error-text">{{ form.last_name.errors }}</span>
+                                {% endif %}
+
+                            </div>
+                            <div class="input-field">
+                                <label>Prenom <span style="color: red;">*</span></label>
+                                {{ form.first_name }}
+                                {% if form.first_name.errors %}
+                                <span class="error-text">{{ form.first_name.errors }}</span>
+                                {% endif %}
+                            </div>
+                            <div class="input-field full-width">
+                                <label>Entreprise <span style="color: red;">*</span></label>
+                                {{ form.entreprise }}
+                                {% if form.entreprise.errors %}
+                                <span class="error-text">{{ form.entreprise.errors }}</span>
+                                {% endif %}
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="form-section">
+                        <h3><span class="icon"></span> Observation </h3>
+                        <div class="form-grid">
+
+                            <div class="input-field full-width">
+                                {{ form.observation }}
+                                {% if form.observation.errors %}
+                                <span class="error-text">{{ form.observation.errors }}</span>
+                                {% endif %}
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="form-footer">
+
+                        <button type="submit" class="btn-submit">Enregistrer le mouvement </button>
+                    </div>
+                </form>
+            </div>
+    </div> <!-- Close content-wrapper -->
+    </main>
+    </div>
+
+</body>
+
+</html>

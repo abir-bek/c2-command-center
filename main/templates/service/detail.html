@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="fr">
+{% load static %}
+{% load group_tags %}<head>
+    <meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Command Center </title>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500&family=Roboto:wght@300;400;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <link rel="stylesheet" href="{% static 'dashboard-style.css' %}">
+</head>
+
+<body>
+
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="logo">
+                <a href="{% url 'welcome' %}">
+                    <img src="{% static 'img/logo.png' %}" alt="Logo" />
+                </a>
+            </div>
+            <nav class="side-nav">
+
+            
+
+                {% if request.user|has_group:"admin"%}
+                <a href="{% url 'dashboard' %}" >
+                    <i class="fa-solid fa-chart-line"></i> Dashboard
+                </a>
+                {% endif %}
+                {% if request.user|has_group:"admin"%}
+                <a href="{% url 'user-list' %}" >
+                    <i class="fa-solid fa-users"></i> Utilisateurs
+                </a>
+                {% endif %}
+                <a href="{% url 'incident-list' %}" >
+                    <i class="fa-solid fa-phone-volume"></i> Incidents
+                </a>
+
+                <a href="{% url 'intervention-list' %}" class="active">
+                    <i class="fa-solid fa-truck-fast"></i> Interventions
+                </a>
+
+                <a href="{% url 'arrest-list' %}" >
+                    <i class="fa-solid fa-user-lock"></i> Arrestations
+                </a>
+
+                <a href="{% url 'evidence-list' %}">
+                    <i class="fa-solid fa-box-archive"></i> Pièces à Conviction
+                </a>
+
+                <a href="{% url 'wanted-list' %}" >
+                    <i class="fa-solid fa-hand-dots"></i> Avis de Recherche
+                </a>
+                {% if request.user|has_group:"agent"%}
+                <a href="{% url 'rapport' %}" style="background-color: rgba(199, 47, 47, 0.1); color: #f10b0b; font-weight: bold;">
+                    <i class="fa-solid fa-file-shield"></i>  Rapport
+                </a>
+                {% endif %}
+                <a href="{% url 'logoutuser' %}" class="out-link">
+                    <i class="fa-solid fa-right-from-bracket"></i> Se déconnecter
+                </a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+
+            <div class="top-header">
+                <button class="mobile-toggle" onclick="toggleSidebar()">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div class="search-bar-top">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" placeholder="Rechercher">
+                </div>
+                <div class="header-actions">
+                    <i class="fa-solid fa-bell bell-icon"></i>
+                    <a href="{% url 'logoutuser' %}" class="user-profile">
+                        <img src="https://ui-avatars.com/api/?name={{request.user.username}}&background=3B82F6&color=fff" alt="Avatar">
+                        <span>{{request.user.username|default:"Admin"}} (Deconnexion)</span>
+                    </a>
+                </div>
+            </div>
+            <div class="content-wrapper">
+
+                {% if messages %}
+                {% for message in messages %}
+                <div class="alert {{ message.tags }}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+                {% endif %}
+
+                <!-- Profile Header Card -->
+                <div class="profile-card">
+                    <div class="profile-avatar" style="background: #F8FAFC; color: #475569; display: flex; align-items: center; justify-content: center; font-size: 2.5rem;">
+                        <i class="fa-solid fa-truck-fast"></i>
+                    </div>
+                    <div class="profile-info">
+                        <h1>{{ trac.reported_by.name }}</h1>
+                        <p><i class="fa-solid fa-hashtag"></i> {{ trac.location }} &nbsp;&nbsp;|&nbsp;&nbsp; <i class="fa-solid fa-tag"></i> {{ trac.vehicle.model_name }}</p>
+                    </div>
+                    <div class="profile-actions">
+                        <a href="javascript:history.back()" class="btn-cancel" style="text-decoration:none; display:inline-flex; align-items:center; gap:8px;"><i class="fa-solid fa-arrow-left"></i> Retour à la liste</a>
+                    </div>
+                </div>
+
+                <!-- KPI Stats -->
+                <div class="stats-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 35px;">
+                    <div class="stat-card" style="padding: 20px;">
+                        <p style="margin:0 0 10px 0; color:#64748B; text-transform:uppercase; font-weight:600; font-size:0.85rem;">Action Enregistrée</p>
+                        <div class="number" style="font-size:1.5rem; margin:0 0 10px 0;">
+                            {% if trac.action == 'out' or trac.action_type == 'out' %}SORTIE{% else %}ENTRÉE{% endif %}
+                        </div>
+                        {% if trac.action == 'out' or trac.action_type == 'out' %}
+                        <span class="status warning"><i class="fa-solid fa-arrow-right-from-bracket"></i> Mouvement Sortant</span>
+                        {% else %}
+                        <span class="status active" style="background:#ECFDF5; color:#059669;"><i class="fa-solid fa-arrow-right-to-bracket"></i> Mouvement Entrant</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="stat-card" style="padding: 20px;">
+                        <p style="margin:0 0 10px 0; color:#64748B; text-transform:uppercase; font-weight:600; font-size:0.85rem;">Horodatage</p>
+                        <div class="number" style="font-size:1.2rem; margin:0 0 10px 0;">
+                            {{ trac.timestamp|date:"d/m/Y H:i" }}
+                        </div>
+                        <span class="status active" style="background:#F1F5F9; color:#475569;"><i class="fa-solid fa-clock"></i> Enregistrement système</span>
+                    </div>
+
+                    <div class="stat-card" style="padding: 20px;">
+                        <p style="margin:0 0 10px 0; color:#64748B; text-transform:uppercase; font-weight:600; font-size:0.85rem;">Responsable (Agent)</p>
+                        <div class="number" style="font-size:1.3rem; margin:0 0 10px 0;">
+                            {{ trac.added_by }}
+                        </div>
+                        <span class="status active" style="background:#F8FAFC; color:#64748B;"><i class="fa-solid fa-user-shield"></i> Contrôlé par</span>
+                    </div>
+                </div>
+
+                <!-- Extra Details in Unified Card -->
+                <div class="data-card">
+                    <div class="data-header">
+                        <h2>Informations Complémentaires</h2>
+                        <div class="data-header-actions">
+                            <span class="status warning" style="font-family:monospace; font-size:0.85rem;">REF: {{ trac.code }}</span>
+                        </div>
+                    </div>
+                    <div class="data-table-wrapper" style="padding: 25px;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                            
+                            <div>
+                                <p style="color:#64748B; font-size:0.85rem; font-weight:600; text-transform:uppercase; margin-bottom:5px;">Grade</p>
+                                <p style="font-size:1rem; color:#111827; font-weight:500;">{{ trac.grade }}</p>
+                            </div>
+                            <div>
+                                <p style="color:#64748B; font-size:0.85rem; font-weight:600; text-transform:uppercase; margin-bottom:5px;">Destination</p>
+                                <p style="font-size:1rem; color:#111827; font-weight:500;">{{ trac.destination }}</p>
+                            </div>
+                            <div style="grid-column: span 2;">
+                                <p style="color:#64748B; font-size:0.85rem; font-weight:600; text-transform:uppercase; margin-bottom:5px;">Ordre de Mission</p>
+                                <p style="font-size:1rem; color:#111827; font-weight:500;">{{ trac.order_mission }}</p>
+                            </div>
+            
+                            <div style="grid-column: span 2; margin-top:10px;">
+                                <p style="color:#64748B; font-size:0.85rem; font-weight:600; text-transform:uppercase; margin-bottom:5px;">Observation</p>
+                                <div style="background:#F1F5F9; padding:15px; border-radius:8px; color:#334155; line-height:1.5;">{{ trac.description|default:"Aucune observation" }}</div>
+                            </div>
+        
+                        </div>
+                    </div>
+                </div>
+
+            </div> <!-- Close content-wrapper -->
+        </main>
+    </div>
+
+
+    
+
+
+    <!-- Mobile Menu Script -->
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.querySelector('.sidebar');
+            sidebar.classList.toggle('active');
+            
+            let overlay = document.querySelector('.sidebar-overlay');
+            if (!overlay) {
+                overlay = document.createElement('div');
+                overlay.className = 'sidebar-overlay active';
+                overlay.onclick = toggleSidebar;
+                document.body.appendChild(overlay);
+                setTimeout(() => overlay.style.opacity = '1', 10);
+            } else {
+                if (sidebar.classList.contains('active')) {
+                    overlay.style.display = 'block';
+                    setTimeout(() => overlay.style.opacity = '1', 10);
+                } else {
+                    overlay.style.opacity = '0';
+                    setTimeout(() => overlay.style.display = 'none', 300);
+                }
+            }
+        }
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 100" width="100%" height="100%">
+    <!-- Shield -->
+    <path d="M30 15 L10 23 L10 50 C10 70 30 85 30 85 C30 85 50 70 50 50 L50 23 Z" fill="#1E3A8A" />
+    <!-- Checkmark -->
+    <path d="M26 62 L15 51 L19 47 L26 54 L42 38 L46 42 Z" fill="#3B82F6" />
+    
+    <!-- Text -->
+    <text x="65" y="48" font-family="'Oswald', sans-serif" font-size="28" font-weight="bold" fill="#1E3A8A">POSTE</text>
+    <text x="65" y="70" font-family="'Roboto', sans-serif" font-size="16" fill="#64748B">DE GARDE</text>
+</svg>

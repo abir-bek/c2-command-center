@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="fr">
+{% load static %}
+{% load group_tags %}
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Command Center - Avis de Recherches</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Oswald:wght@500&family=Roboto:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'dashboard-style.css' %}">
+
+    <style>
+        /* Modernized Explanation / Guide Box */
+        .info-box {
+            display: flex;
+            gap: 20px;
+            background: var(--danger-light);
+            border-left: 5px solid var(--danger);
+            padding: 22px;
+            border-radius: var(--radius-lg);
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+        }
+
+        .info-icon {
+            font-size: 26px;
+            color: var(--danger);
+            display: flex;
+            align-items: flex-start;
+            margin-top: 2px;
+        }
+
+        .info-content h4 {
+            font-family: 'Oswald', sans-serif;
+            text-transform: uppercase;
+            color: var(--dark-bg);
+            margin: 0 0 10px 0;
+            font-size: 1.1rem;
+            letter-spacing: 0.3px;
+        }
+
+        .info-content p {
+            color: var(--text-dark);
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin: 0 0 12px 0;
+        }
+
+        .info-content ul {
+            margin: 10px 0 18px 0;
+            padding-left: 20px;
+        }
+
+        .info-content li {
+            margin-bottom: 6px;
+            color: var(--text-dark);
+            font-size: 0.9rem;
+        }
+
+        .info-content .btn-download-template {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: transparent;
+            color: var(--danger);
+            border: 1px solid var(--danger);
+            padding: 8px 16px;
+            border-radius: var(--radius-md);
+            font-family: 'Oswald', sans-serif;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .info-content .btn-download-template:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        /* Top Bar Layout Configuration */
+        .top-bar-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        /* Modernized Custom Excel Upload Input */
+        .excel-import-form {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .file-upload-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+        }
+
+        .file-upload-wrapper input[type="file"] {
+            font-size: 100px;
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .btn-file-trigger {
+            background: var(--card-bg);
+            color: var(--text-dark);
+            border: 1px solid var(--border-color);
+            padding: 11px 16px;
+            border-radius: var(--radius-md);
+            font-family: 'Oswald', sans-serif;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-file-trigger:hover {
+            background: var(--accent-light);
+            border-color: var(--accent-warm);
+        }
+
+        /* Actions Elements */
+        .action-btn.view-details {
+            background-color: var(--primary);
+            color: white;
+            font-family: 'Oswald', sans-serif;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            padding: 6px 14px;
+            letter-spacing: 0.3px;
+        }
+
+        .action-btn.view-details:hover {
+            background-color: var(--primary-hover);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="dashboard-container">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="logo">
+                <a href="{% url 'welcome' %}">
+                    <img src="{% static 'img/logo.svg' %}" alt="Logo" />
+                </a>
+            </div>
+            <nav class="side-nav">
+                {% if request.user|has_group:"admin" %}
+                <a href="{% url 'dashboard' %}">
+                    <i class="fa-solid fa-chart-line"></i> Dashboard
+                </a>
+                {% endif %}
+
+                {% if request.user|has_group:"admin" %}
+                <a href="{% url 'user-list' %}">
+                    <i class="fa-solid fa-users"></i> Utilisateurs
+                </a>
+                {% endif %}
+
+                <a href="{% url 'incident-list' %}">
+                    <i class="fa-solid fa-phone-volume"></i> Incidents
+                </a>
+
+                <a href="{% url 'intervention-list' %}">
+                    <i class="fa-solid fa-truck-fast"></i> Interventions
+                </a>
+
+                <a href="{% url 'arrest-list' %}">
+                    <i class="fa-solid fa-user-lock"></i> Arrestations
+                </a>
+
+                <a href="{% url 'evidence-list' %}">
+                    <i class="fa-solid fa-box-archive"></i> Pièces à Conviction
+                </a>
+
+                <a href="{% url 'wanted-list' %}" class="active">
+                    <i class="fa-solid fa-hand-dots"></i> Avis de Recherche
+                </a>
+                {% if request.user|has_group:"agent"%}
+                <a href="{% url 'rapport' %}"
+                    style="background-color: rgba(199, 47, 47, 0.1); color: #f10b0b; font-weight: bold;">
+                    <i class="fa-solid fa-file-shield"></i> Rapport
+                </a>
+                {% endif %}
+                <a href="{% url 'logoutuser' %}" class="out-link">
+                    <i class="fa-solid fa-right-from-bracket"></i> Se déconnecter
+                </a>
+            </nav>
+        </aside>
+
+        <!-- MAIN INTERFACE MAIN BODY -->
+        <main class="main-content">
+
+            <div class="top-header">
+                <div class="search-bar-top">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" placeholder="Rechercher...">
+                </div>
+                <div class="header-actions">
+                    <i class="fa-solid fa-bell bell-icon"></i>
+                    <a href="{% url 'logoutuser' %}" class="user-profile" title="Se déconnecter">
+                        <img src="https://ui-avatars.com/api/?name={{request.user.username}}&background=3B82F6&color=fff"
+                            alt="User Avatar">
+                        <span>{{request.user.username|default:"Admin"}} (Deconnexion)</span>
+                    </a>
+                </div>
+            </div>
+    <div class="content-wrapper">
+
+
+        <div class="table-header-block">
+            <h2>Avis de Recherche</h2>
+
+            {% if request.user|has_group:"admin" %}
+            <div class="top-bar-actions">
+                <!-- Add Manual Record -->
+                <a href="{% url 'wanted-add' %}" style="text-decoration: none;">
+                    <button class="btn-add"><i class="fa-solid fa-plus"></i> Nouveau Mandat</button>
+                </a>
+
+                <!-- Form Upload Block -->
+                <form method="POST" action="{% url 'wanted-import' %}" enctype="multipart/form-data"
+                    class="excel-import-form">
+                    {% csrf_token %}
+                    <div class="file-upload-wrapper">
+                        <button type="button" class="btn-file-trigger">
+                            <i class="fa-solid fa-file-excel"></i> Choisir Excel
+                        </button>
+                        <input type="file" name="file" accept=".xlsx,.xls" required onchange="this.form.submit()">
+                    </div>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- REGISTRATION AND IMPORTATION INFO BOX GUIDE -->
+        {% if request.user|has_group:"admin" %}
+        <div class="info-box">
+            <div class="info-icon">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div class="info-content">
+                <h4>Gestion de la liste des interdits</h4>
+                <p>Cette page permet de consulter et de configurer l'accès restreint pour les individus ou entreprises
+                    signalés.</p>
+                <ul>
+                    <li>Utilisez <strong>+ Nouveau Mandat</strong> pour ajouter un interdit manuellement.</li>
+                    <li>Utilisez <strong>Choisir Excel</strong> pour charger un lot d'enregistrements simultanément.
+                    </li>
+                    <li>Le fichier d'importation doit respecter le formatage des colonnes : <strong>Nom du Suspect</strong>,
+                        <strong>NIN</strong>, <strong>Niveau de Danger</strong>, et <strong>Détails Mandat</strong>.
+                    </li>
+                    <li>Assurez-vous de la validité des données importées pour éviter la création d'enregistrements
+                        redondants.</li>
+                </ul>
+                <a href="{% static 'files/AVIS_RECHERCHE_TEMPLATE.xlsx' %}" class="btn-download-template">
+                    <i class="fa-solid fa-file-arrow-down"></i> Modèle Avis de Recherche
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- FILTERS & LOOKUP ENGINE TOOLBAR -->
+        <form method="GET" action="{% url 'wanted-list' %}" class="filter-bar">
+            <input type="text" name="search" placeholder="Rechercher (Nom, Prénom, Entreprise...)" class="search-input"
+                value="{{ request.GET.search|default:'' }}">
+
+            <button type="submit" class="btn-add" style="padding: 12px 20px;">
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </button>
+
+            {% if request.GET.search %}
+            <a href="{% url 'wanted-list' %}" style="text-decoration: none;">
+                <button type="button" class="btn-cancel" style="padding: 12px 20px;">Clear</button>
+            </a>
+            {% endif %}
+        </form>
+
+        <!-- NOTIFICATION ENGINE -->
+        {% if messages %}
+        {% for message in messages %}
+        <div class="alert {{ message.tags }}">
+            {{ message }}
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        <!-- MAIN DATA CONTAINER TABLE -->
+        <div class="table-container">
+            <table class="styled-table">
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Nom du Suspect</th>
+                        <th>NIN</th>
+                        <th>Niveau de Danger</th>
+                        <th style="text-align: center;">Options</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in trac %}
+                    <tr>
+                        <td><code>{{ t.code }}</code></td>
+                        <td><strong>{{ t.name }}</strong></td>
+                        <td>{{ t.nin }}</td>
+                        <td>{{ t.danger_level }}</td>
+                        <td style="text-align: center;">
+                            <a href="{% url 'wanted-details' t.code %}" style="text-decoration: none;">
+                                <button class="action-btn view-details">
+                                    <i class="fa-solid fa-eye"></i> Détails
+                                </button>
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 30px; color: var(--text-muted);">
+                            <i class="fa-solid fa-folder-open"
+                                style="display: block; font-size: 1.5rem; margin-bottom: 8px;"></i>
+                            Aucun résultat trouvé.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <!-- SYSTEM PAGINATION NAVIGATION -->
+            {% if page_obj.has_other_pages %}
+            <div class="pagination">
+                {% if page_obj.has_previous %}
+                <a href="?page=1{% if search %}&search={{ search }}{% endif %}">« First</a>
+                <a
+                    href="?page={{ page_obj.previous_page_number }}{% if search %}&search={{ search }}{% endif %}">Previous</a>
+                {% endif %}
+
+                <span>Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+
+                {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}{% if search %}&search={{ search }}{% endif %}">Next</a>
+                <a href="?page={{ page_obj.paginator.num_pages }}{% if search %}&search={{ search }}{% endif %}">Last
+                    »</a>
+                {% endif %}
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+    </main>
+    </div>
+
+</body>
+
+</html>

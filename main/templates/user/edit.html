@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="fr">
+{% load static %}
+{% load group_tags %}
+
+<head>
+    <meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Command Center </title>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500&family=Roboto:wght@300;400;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <link rel="stylesheet" href="{% static 'dashboard-style.css' %}">
+</head>
+
+<body>
+
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="logo">
+                <a href="{% url 'welcome' %}">
+                    <img src="{% static 'img/logo.png' %}" alt="Logo" />
+                </a>
+            </div>
+            <nav class="side-nav">
+
+            
+
+                {% if request.user|has_group:"admin"%}
+                <a href="{% url 'dashboard' %}">
+                    <i class="fa-solid fa-chart-line"></i> Dashboard
+                </a>
+                {% endif %}
+                {% if request.user|has_group:"admin"%}
+                <a href="{% url 'user-list' %}" class="active">
+                    <i class="fa-solid fa-users"></i> Utilisateurs
+                </a>
+                {% endif %}
+                <a href="{% url 'incident-list' %}">
+                    <i class="fa-solid fa-phone-volume"></i> Incidents
+                </a>
+
+                <a href="{% url 'intervention-list' %}">
+                    <i class="fa-solid fa-truck-fast"></i> Interventions
+                </a>
+
+                <a href="{% url 'arrest-list' %}">
+                    <i class="fa-solid fa-user-lock"></i> Arrestations
+                </a>
+
+                <a href="{% url 'evidence-list' %}">
+                    <i class="fa-solid fa-box-archive"></i> Pièces à Conviction
+                </a>
+
+                <a href="{% url 'wanted-list' %}">
+                    <i class="fa-solid fa-hand-dots"></i> Avis de Recherche
+                </a>
+                {% if request.user|has_group:"agent"%}
+                <a href="{% url 'rapport' %}" style="background-color: rgba(199, 47, 47, 0.1); color: #f10b0b; font-weight: bold;">
+                    <i class="fa-solid fa-file-shield"></i>  Rapport
+                </a>
+                {% endif %}
+                <a href="{% url 'logoutuser' %}" class="out-link">
+                    <i class="fa-solid fa-right-from-bracket"></i> Se déconnecter
+                </a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+
+            <div class="top-header">
+                <button class="mobile-toggle" onclick="toggleSidebar()">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div class="search-bar-top">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" placeholder="Rechercher">
+                </div>
+                <div class="header-actions">
+                    <i class="fa-solid fa-bell bell-icon"></i>
+                    <a href="{% url 'logoutuser' %}" class="user-profile">
+                        <img src="https://ui-avatars.com/api/?name={{request.user.username}}&background=3B82F6&color=fff" alt="Avatar">
+                        <span>{{request.user.username|default:"Admin"}} (Deconnexion)</span>
+                    </a>
+                </div>
+            </div>
+            <div class="content-wrapper">
+                <div class="data-card">
+                    <div class="data-header">
+                        <h2><i class="fa-solid fa-user-pen" style="color:#3B82F6; margin-right:8px;"></i> Modifier l'Utilisateur</h2>
+                        <div class="data-header-actions">
+                            <a href="{% url 'user-list' %}" class="btn-cancel" style="text-decoration:none;"><i class="fa-solid fa-arrow-left"></i> Retour à la liste</a>
+                        </div>
+                    </div>
+                    
+                    <div style="padding: 30px;">
+                        {% if messages %}
+                        {% for message in messages %}
+                        <div class="alert {{ message.tags }}">
+                            {{ message }}
+                        </div>
+                        {% endfor %}
+                        {% endif %}
+                        
+                        <form action="#" method="POST" class="main-form">
+                            {% csrf_token %}
+
+                            <div class="form-grid">
+                                <div class="input-field">
+                                    <label>Nom</label>
+                                    {{ form.last_name }}
+                                    {% if form.last_name.errors %}
+                                    <span class="error-text">{{ form.last_name.errors }}</span>
+                                    {% endif %}
+                                </div>
+                                <div class="input-field">
+                                    <label>Prénom</label>
+                                    {{ form.first_name }}
+                                    {% if form.first_name.errors %}
+                                    <span class="error-text">{{ form.first_name.errors }}</span>
+                                    {% endif %}
+                                </div>
+                                <div class="input-field">
+                                    <label>Nom d'Utilisateur (Login)</label>
+                                    {{ form.username }}
+                                    {% if form.username.errors %}
+                                    <span class="error-text">{{ form.username.errors }}</span>
+                                    {% endif %}
+                                </div>
+                                <div class="input-field">
+                                    <label>Mot de passe</label>
+                                    {{ form.password }}
+                                    {% if form.password.errors %}
+                                    <span class="error-text">{{ form.password.errors }}</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="input-field" style="margin-top: 20px;">
+                                <label>Rôle du compte</label>
+                                {{ form.group }}
+                                {% if form.group.errors %}
+                                <span class="error-text">{{ form.group.errors }}</span>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="form-footer" style="margin-top: 35px; padding-top: 25px; border-top: 1px solid #E2E8F0; display: flex; justify-content: flex-end;">
+                                <button type="submit" class="btn-submit" style="padding: 12px 25px; font-size: 1rem;"><i class="fa-solid fa-save"></i> Enregistrer les modifications</button>
+                            </div>
+
+                        </form>
+                    </div>
+                </div>
+
+            </div> <!-- Close content-wrapper -->
+        </main>
+    </div>
+<script>
+    setTimeout(() => {
+        document.querySelectorAll('.alert').forEach(el => {
+            el.style.display = 'none';
+        });
+    }, 5000);
+</script>
+
+    
+
+
+    <!-- Mobile Menu Script -->
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.querySelector('.sidebar');
+            sidebar.classList.toggle('active');
+            
+            let overlay = document.querySelector('.sidebar-overlay');
+            if (!overlay) {
+                overlay = document.createElement('div');
+                overlay.className = 'sidebar-overlay active';
+                overlay.onclick = toggleSidebar;
+                document.body.appendChild(overlay);
+                setTimeout(() => overlay.style.opacity = '1', 10);
+            } else {
+                if (sidebar.classList.contains('active')) {
+                    overlay.style.display = 'block';
+                    setTimeout(() => overlay.style.opacity = '1', 10);
+                } else {
+                    overlay.style.opacity = '0';
+                    setTimeout(() => overlay.style.display = 'none', 300);
+                }
+            }
+        }
+    </script>
+
+</body>
+
+</html>

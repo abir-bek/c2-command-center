@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="fr">
+{% load static %}
+{% load group_tags %}
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Command Center - Détails Utilisateur</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'dashboard-style.css' %}">
+</head>
+
+<body>
+
+    <div class="dashboard-container">
+
+        <aside class="sidebar">
+            <div class="logo">
+                <a href="{% url 'welcome' %}">
+                    <img src="{% static 'img/logo.png' %}" alt="Logo" />
+                </a>
+            </div>
+
+            <nav class="side-nav">
+
+            
+
+                {% if request.user|has_group:"admin"%}
+                <a href="{% url 'dashboard' %}">
+                    <i class="fa-solid fa-chart-line"></i> Dashboard
+                </a>
+                {% endif %}
+
+                {% if request.user|has_group:"admin"%}
+                <a href="{% url 'user-list' %}" class="active">
+                    <i class="fa-solid fa-users"></i> Utilisateurs
+                </a>
+                {% endif %}
+
+                <a href="{% url 'incident-list' %}">
+                    <i class="fa-solid fa-phone-volume"></i> Incidents
+                </a>
+
+                <a href="{% url 'intervention-list' %}">
+                    <i class="fa-solid fa-truck-fast"></i> Interventions
+                </a>
+
+                <a href="{% url 'arrest-list' %}">
+                    <i class="fa-solid fa-user-lock"></i> Arrestations
+                </a>
+
+                <a href="{% url 'evidence-list' %}">
+                    <i class="fa-solid fa-box-archive"></i> Pièces à Conviction
+                </a>
+
+                <a href="{% url 'wanted-list' %}">
+                    <i class="fa-solid fa-hand-dots"></i> Avis de Recherche
+                </a>
+                {% if request.user|has_group:"agent"%}
+                <a href="{% url 'rapport' %}" style="background-color: rgba(199, 47, 47, 0.1); color: #f10b0b; font-weight: bold;">
+                    <i class="fa-solid fa-file-shield"></i>  Rapport
+                </a>
+                {% endif %}
+                <a href="{% url 'logoutuser' %}" class="out-link">
+                    <i class="fa-solid fa-right-from-bracket"></i> Se déconnecter
+                </a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+
+            <div class="top-header">
+                <button class="mobile-toggle" onclick="toggleSidebar()">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div class="search-bar-top">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" placeholder="Rechercher">
+                </div>
+                <div class="header-actions">
+                    <i class="fa-solid fa-bell bell-icon"></i>
+                    <a href="{% url 'logoutuser' %}" class="user-profile">
+                        <img src="https://ui-avatars.com/api/?name={{request.user.username}}&background=3B82F6&color=fff" alt="Avatar">
+                        <span>{{request.user.username|default:"Admin"}} (Deconnexion)</span>
+                    </a>
+                </div>
+            </div>
+            <div class="content-wrapper">
+
+                {% if messages %}
+                {% for message in messages %}
+                <div class="alert {{ message.tags }}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+                {% endif %}
+
+                <!-- Profile Header -->
+                <div class="profile-card">
+                    <img src="https://ui-avatars.com/api/?name={{trac.user.username}}&background=3B82F6&color=fff&size=128" alt="Avatar" class="profile-avatar">
+                    <div class="profile-info">
+                        <h1>{{ trac.first_name }} {{ trac.last_name }}</h1>
+                        <p><i class="fa-solid fa-at"></i> {{ trac.user.username }} &nbsp;&nbsp;|&nbsp;&nbsp; <i class="fa-solid fa-shield-halved"></i> {{ trac.user.groups.first.name|default:"Agent"|upper }}</p>
+                    </div>
+                    <div class="profile-actions">
+                        <a href="{% url 'user-list' %}" class="btn-cancel" style="text-decoration:none; display:inline-flex; align-items:center; gap:8px;"><i class="fa-solid fa-arrow-left"></i> Retour à la liste</a>
+                    </div>
+                </div>
+
+                <!-- KPI Stats -->
+                <div class="stats-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 35px;">
+                    <div class="stat-card" style="padding: 20px;">
+                        <p style="margin:0 0 10px 0; color:#64748B; text-transform:uppercase; font-weight:600; font-size:0.85rem;">Connexions Totales</p>
+                        <div class="number" style="font-size:2rem; margin:0 0 10px 0;">{{ total_logins }}</div>
+                        <span class="status active" style="font-size:0.7rem;"><i class="fa-solid fa-right-to-bracket"></i> Historique global</span>
+                    </div>
+
+                    <div class="stat-card" style="padding: 20px;">
+                        <p style="margin:0 0 10px 0; color:#64748B; text-transform:uppercase; font-weight:600; font-size:0.85rem;">Dernière connexion</p>
+                        <div class="number" style="font-size:1.3rem; margin:0 0 10px 0;">
+                            {% if last_login %}
+                            {{ last_login.login_time|date:"d/m/Y H:i" }}
+                            {% else %}
+                            -
+                            {% endif %}
+                        </div>
+                        <span class="status warning" style="font-size:0.7rem;"><i class="fa-solid fa-clock"></i> Horodatage système</span>
+                    </div>
+
+                    <div class="stat-card" style="padding: 20px; border-left: {% if trac.user.is_active %}4px solid #10B981{% else %}4px solid #EF4444{% endif %};">
+                        <p style="margin:0 0 10px 0; color:#64748B; text-transform:uppercase; font-weight:600; font-size:0.85rem;">Statut du Compte</p>
+                        <div class="number" style="font-size:2rem; margin:0 0 10px 0;">
+                            {% if trac.user.is_active %}Actif{% else %}Bloqué{% endif %}
+                        </div>
+                        {% if trac.user.is_active %}
+                        <span class="status active" style="background:#ECFDF5; color:#059669;"><i class="fa-solid fa-circle-check"></i> Compte Valide</span>
+                        {% else %}
+                        <span class="status danger"><i class="fa-solid fa-circle-xmark"></i> Accès Avis de Recherche</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Logs Table Unified Card -->
+                <div class="data-card">
+                    <div class="data-header">
+                        <h2>Historique des Sessions</h2>
+                    </div>
+
+                    <div class="data-filters">
+                        <form method="GET" class="filter-bar" style="margin-bottom: 0; width: 100%;">
+                            <input type="date" name="date_from" value="{{ date_from }}">
+                            <input type="date" name="date_to" value="{{ date_to }}">
+                            <button type="submit" class="btn-add" style="padding: 10px 20px;"><i class="fa-solid fa-filter"></i> Filtrer</button>
+                            <a href="?" class="btn-cancel" style="text-decoration:none; padding:10px 20px;">Reset</a>
+                        </form>
+                    </div>
+
+                    <div class="data-table-wrapper">
+                        <table class="styled-table">
+                            <thead>
+                                <tr>
+                                    <th>Login (En cours)</th>
+                                    <th>Logout (Terminé)</th>
+                                    <th>Durée de session</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for log in logs %}
+                                <tr>
+                                    <td><strong>{{ log.login_time|date:"d/m/Y H:i" }}</strong></td>
+                                    <td>
+                                        {% if log.logout_time %}
+                                        {{ log.logout_time|date:"d/m/Y H:i" }}
+                                        {% else %}
+                                        <span class="status active" style="background:#EFF6FF; color:#3B82F6;">En ligne (Actif)</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if log.logout_time %}
+                                        <code>{{ log.duration }}</code>
+                                        {% else %}
+                                        -
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="3" style="text-align:center; padding:30px; color: #94A3B8;">Aucun log trouvé.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {% if page_obj.has_other_pages %}
+                    <div class="pagination">
+                        {% if page_obj.has_previous %}
+                        <a href="?page=1{% if date_from %}&date_from={{ date_from }}{% endif %}{% if date_to %}&date_to={{ date_to }}{% endif %}">« First</a>
+                        <a href="?page={{ page_obj.previous_page_number }}{% if date_from %}&date_from={{ date_from }}{% endif %}{% if date_to %}&date_to={{ date_to }}{% endif %}">Previous</a>
+                        {% endif %}
+
+                        <span>Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+
+                        {% if page_obj.has_next %}
+                        <a href="?page={{ page_obj.next_page_number }}{% if date_from %}&date_from={{ date_from }}{% endif %}{% if date_to %}&date_to={{ date_to }}{% endif %}">Next</a>
+                        <a href="?page={{ page_obj.paginator.num_pages }}{% if date_from %}&date_from={{ date_from }}{% endif %}{% if date_to %}&date_to={{ date_to }}{% endif %}">Last »</a>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+
+            </div> <!-- Close content-wrapper -->
+        </main>
+    </div>
+
+
+    
+
+
+    <!-- Mobile Menu Script -->
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.querySelector('.sidebar');
+            sidebar.classList.toggle('active');
+            
+            let overlay = document.querySelector('.sidebar-overlay');
+            if (!overlay) {
+                overlay = document.createElement('div');
+                overlay.className = 'sidebar-overlay active';
+                overlay.onclick = toggleSidebar;
+                document.body.appendChild(overlay);
+                setTimeout(() => overlay.style.opacity = '1', 10);
+            } else {
+                if (sidebar.classList.contains('active')) {
+                    overlay.style.display = 'block';
+                    setTimeout(() => overlay.style.opacity = '1', 10);
+                } else {
+                    overlay.style.opacity = '0';
+                    setTimeout(() => overlay.style.display = 'none', 300);
+                }
+            }
+        }
+    </script>
+
+</body>
+</html>
