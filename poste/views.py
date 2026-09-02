@@ -327,6 +327,11 @@ def wanted_details(request, code):
 @group_required('admin')
 def user_list(request):
     trac = UserApp.objects.all().order_by('-insert_in')
+    
+    # Protect superuser from being seen by normal admins
+    if not request.user.is_superuser:
+        trac = trac.exclude(user__is_superuser=True)
+
     query = request.GET.get('search', '')
     date_from = request.GET.get('date_from')
     date_to = request.GET.get('date_to')
@@ -384,6 +389,11 @@ def user_add(request):
 @group_required('admin')
 def user_details(request, code):
     trac = get_object_or_404(UserApp, code=code)
+    
+    if trac.user.is_superuser and not request.user.is_superuser:
+        messages.error(request, "Accès refusé. Vous ne pouvez pas voir le profil d'un superutilisateur.")
+        return redirect('user-list')
+        
     logs = LoginLog.objects.filter(user=trac.user).order_by('-login_time')
     total_logins = logs.count()
     last_login = logs.first()
@@ -411,6 +421,11 @@ def user_details(request, code):
 @group_required('admin')
 def user_edit(request, code):
     trac = get_object_or_404(UserApp, code=code)
+    
+    if trac.user.is_superuser and not request.user.is_superuser:
+        messages.error(request, "Accès refusé. Vous ne pouvez pas modifier un superutilisateur.")
+        return redirect('user-list')
+        
     if request.method == 'POST':
         form = UserAppEditForm(request.POST, instance=trac)
         if form.is_valid():
@@ -430,6 +445,11 @@ def user_edit(request, code):
 @group_required('admin')
 def user_desactive(request, code):
     user_app = get_object_or_404(UserApp, code=code)
+    
+    if user_app.user.is_superuser and not request.user.is_superuser:
+        messages.error(request, "Accès refusé. Vous ne pouvez pas désactiver un superutilisateur.")
+        return redirect('user-list')
+        
     user_app.is_active = False
     user_app.save()
     user_app.user.is_active = False
@@ -441,6 +461,11 @@ def user_desactive(request, code):
 @group_required('admin')
 def user_active(request, code):
     user_app = get_object_or_404(UserApp, code=code)
+    
+    if user_app.user.is_superuser and not request.user.is_superuser:
+        messages.error(request, "Accès refusé. Vous ne pouvez pas activer un superutilisateur.")
+        return redirect('user-list')
+        
     user_app.is_active = True
     user_app.save()
     user_app.user.is_active = True
